@@ -180,32 +180,178 @@
   margin-top: 4px;
 }
 
-/* App (maqueta del teléfono) */
+/* App: celular realista (marco de titanio, bisel negro, isla y botones) */
 .p3-app {
+  position: relative;
+  display: grid;
   margin: 0;
-  padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 48px) 26px;
-  border: 1px solid var(--panel-border);
-  border-radius: 36px 8px 36px 8px;
-  background:
-    radial-gradient(circle at 85% 10%, rgb(156 181 64 / 40%), transparent 40%),
-    linear-gradient(160deg, #cfe6b0 0%, #eef6e2 60%, #f7fbf1 100%);
-  box-shadow: var(--shadow);
+  padding: 24px 0 40px;
+  place-items: center;
+}
+
+/* Sombra suave en el "piso" */
+.p3-app::after {
+  position: absolute;
+  z-index: -1;
+  bottom: 14px;
+  left: 50%;
+  width: min(78%, 280px);
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(11 31 15 / 30%), transparent);
+  content: "";
+  translate: -50% 0;
+}
+
+/* Es una imagen ilustrativa: no se selecciona, arrastra ni abre menú */
+.p3-app__phone {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.p3-app__phone img {
+  -webkit-user-drag: none;
 }
 
 .p3-app__phone {
-  width: min(100%, 300px);
-  margin: 0 auto;
-  padding: 12px;
-  border-radius: 46px;
-  background: #111a13;
-  box-shadow: 0 40px 60px -26px rgb(11 31 15 / 60%);
+  position: relative;
+  width: min(100%, 318px);
+  aspect-ratio: 9 / 19.3;
+  padding: 3px;
+  border-radius: 56px;
+  background:
+    linear-gradient(145deg, #f4f5f6 0%, #a9aeb2 18%, #eceef0 40%, #8e9397 62%, #dfe2e4 82%, #9fa4a8 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 70%),
+    inset 0 0 2px 1px rgb(0 0 0 / 25%),
+    0 60px 80px -40px rgb(11 31 15 / 55%),
+    0 24px 40px -24px rgb(11 31 15 / 35%);
+}
+
+.p3-app__bezel {
+  height: 100%;
+  padding: 10px;
+  border-radius: 53px;
+  background: #050505;
+  box-shadow: inset 0 0 0 1.5px #2a2c2e;
 }
 
 .p3-app__screen {
-  padding: 22px 18px 20px;
-  border-radius: 36px;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  height: 100%;
+  padding: 0 18px 26px;
+  flex-direction: column;
+  border-radius: 43px;
   color: #0b1f0f;
   background: #fff;
+}
+
+/* Botones laterales */
+.p3-app__btn {
+  position: absolute;
+  z-index: -1;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8e9397, #e6e8ea 50%, #9a9fa3);
+}
+
+.p3-app__btn--action {
+  top: 17%;
+  left: -3px;
+  height: 5%;
+}
+
+.p3-app__btn--vol-up {
+  top: 25%;
+  left: -3px;
+  height: 9%;
+}
+
+.p3-app__btn--vol-down {
+  top: 36%;
+  left: -3px;
+  height: 9%;
+}
+
+.p3-app__btn--power {
+  top: 28%;
+  right: -3px;
+  height: 14%;
+}
+
+/* Barra de estado e isla */
+.p3-app__status {
+  position: relative;
+  display: flex;
+  height: 50px;
+  margin: 0 -4px 6px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.p3-app__time {
+  width: 72px;
+  text-align: center;
+}
+
+.p3-app__island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 96px;
+  height: 28px;
+  border-radius: 999px;
+  background: #000;
+  translate: -50% 0;
+}
+
+.p3-app__island::after {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2b3a55, #0b0f18 70%);
+  content: "";
+  translate: 0 -50%;
+}
+
+.p3-app__icons {
+  display: flex;
+  width: 72px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.p3-app__icons svg {
+  width: 16px;
+  height: 11px;
+  fill: currentColor;
+}
+
+.p3-app__icons .p3-app__battery {
+  width: 24px;
+}
+
+.p3-app__home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 120px;
+  height: 5px;
+  border-radius: 999px;
+  background: #0b1f0f;
+  translate: -50% 0;
 }
 
 .p3-app__top {
@@ -306,12 +452,6 @@
   background: #e4f2cf;
 }
 
-.p3-app figcaption {
-  margin-top: 16px;
-  color: var(--body);
-  font-size: 13px;
-  text-align: center;
-}
 
 /* Seguridad: tres tarjetas de color */
 .p3-center-cta {
