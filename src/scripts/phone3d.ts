@@ -1,6 +1,6 @@
 /**
- * Celular 3D (estilo smartphone moderno, sin logotipos ni interfaz de Apple)
- * con una pantalla de Wallet que muestra la Capta Card. La pantalla cambia
+ * Celular 3D con una pantalla de pago estilo Wallet de iOS (fondo claro)
+ * que muestra la Capta Card. La pantalla cambia
  * según el pago: lista para pagar → procesando → pago aprobado.
  *
  * Unidades: el celular mide 0.98 × 2.02, centrado en el origen, con la
@@ -31,7 +31,9 @@ const SCREEN_W = 0.88;
 const SCREEN_H = 1.92;
 const PX_W = 440;
 const PX_H = 960;
-const FONT = '"DM Sans", "Figtree", system-ui, sans-serif';
+/** Resolución extra de la textura para que el texto se vea nítido. */
+const SCALE = 1.4;
+const FONT = '-apple-system, "SF Pro Text", "Helvetica Neue", "DM Sans", system-ui, sans-serif';
 
 export type PhoneState = "idle" | "reading" | "done";
 
@@ -47,126 +49,187 @@ function roundedPlane(w: number, h: number, r: number) {
   return geo;
 }
 
-function drawContactless(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, color: string) {
+/** Ícono de iPhone dentro de un círculo (el "Acercar al lector" de Wallet). */
+function drawReaderIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, color: string) {
   ctx.save();
   ctx.strokeStyle = color;
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 37, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.roundRect(cx - 14, cy - 22, 28, 44, 7);
+  ctx.stroke();
+  ctx.lineWidth = 3;
   ctx.lineCap = "round";
-  ctx.lineWidth = size * 0.09;
-  for (let i = 0; i < 4; i++) {
-    ctx.globalAlpha = 1 - i * 0.12;
-    ctx.beginPath();
-    ctx.arc(cx - size * 0.3, cy, size * (0.16 + i * 0.16), -Math.PI / 3.2, Math.PI / 3.2);
-    ctx.stroke();
-  }
+  ctx.beginPath();
+  ctx.moveTo(cx - 4, cy - 16);
+  ctx.lineTo(cx + 4, cy - 16);
+  ctx.stroke();
   ctx.restore();
 }
 
-/** Pantalla de Wallet: tarjeta Capta Card y el estado del pago. */
+/** Barra de estado estilo iOS: hora, señal, wifi y batería. */
+function drawStatusBar(ctx: CanvasRenderingContext2D, W: number) {
+  const ink = "#000000";
+  ctx.fillStyle = ink;
+  ctx.textAlign = "center";
+  ctx.font = `600 25px ${FONT}`;
+  ctx.fillText("9:41", 94, 42);
+
+  // Señal
+  const sx = W - 132;
+  [9, 13, 17, 21].forEach((h, i) => {
+    ctx.beginPath();
+    ctx.roundRect(sx + i * 7, 50 - h, 5, h, 1.5);
+    ctx.fill();
+  });
+  // Wifi
+  ctx.save();
+  ctx.strokeStyle = ink;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 3.2;
+  const wx = W - 90;
+  const wy = 50;
+  [16, 10].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(wx, wy, r, -Math.PI * 0.75, -Math.PI * 0.25);
+    ctx.stroke();
+  });
+  ctx.beginPath();
+  ctx.arc(wx, wy - 3, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // Batería
+  const bx = W - 68;
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.4)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(bx, 31, 40, 19, 6);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.beginPath();
+  ctx.roundRect(bx + 42, 37, 3, 7, 1.5);
+  ctx.fill();
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.roundRect(bx + 3, 34, 34, 13, 3.5);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Pila de tarjetas al fondo de Wallet (asoman sus bordes superiores). */
+function drawCardStack(ctx: CanvasRenderingContext2D, W: number, H: number) {
+  const colors = ["#f7882f", "#2b2b2e", "#2f55d4", "#3d8b4a"];
+  const top = H - 150;
+  colors.forEach((c, i) => {
+    const inset = 30 - i * 3;
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.roundRect(inset, top + i * 11, W - inset * 2, 200, 18);
+    ctx.fill();
+  });
+  // Tarjeta del frente (clara) con su sombra suave
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.12)";
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = -2;
+  ctx.fillStyle = "#e3f4e8";
+  ctx.beginPath();
+  ctx.roundRect(18, top + 46, W - 36, 200, 18);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = "rgba(0,0,0,0.06)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(18, top + 46, W - 36, 200, 18);
+  ctx.stroke();
+}
+
+/** Pantalla de pago de Wallet (estilo iOS claro) con la Capta Card. */
 function drawScreen(ctx: CanvasRenderingContext2D, card: HTMLImageElement, state: PhoneState, p: number) {
   const W = PX_W;
   const H = PX_H;
   const cx = W / 2;
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#0f2a1b");
-  bg.addColorStop(1, "#06140c");
-  ctx.fillStyle = bg;
+  const blue = "#0a84ff";
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  ctx.fillStyle = "#f2f2f7";
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = "middle";
 
-  // Barra de estado
-  ctx.fillStyle = "#e7efe9";
-  ctx.font = `600 22px ${FONT}`;
-  ctx.textAlign = "left";
-  ctx.fillText("10:42", 40, 46);
-  ctx.strokeStyle = "#e7efe9";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(W - 78, 36, 38, 19, 5);
-  ctx.stroke();
-  ctx.fillStyle = "#4ade80";
-  ctx.fillRect(W - 75, 39, 28, 13);
-
-  // Título
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `700 40px ${FONT}`;
-  ctx.fillText("Wallet", 36, 140);
+  drawStatusBar(ctx, W);
 
   // Tarjeta
-  const cw = W - 64;
-  const ch = cw * (300 / 482);
-  const x0 = 32;
-  const y0 = 190;
+  const x0 = 22;
+  const cw = W - x0 * 2;
+  const ch = cw * ((card.naturalHeight || 969) / (card.naturalWidth || 1536));
+  const y0 = 84;
+  const r = cw * 0.045;
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.5)";
-  ctx.shadowBlur = 30;
-  ctx.shadowOffsetY = 14;
+  ctx.shadowColor = "rgba(0,0,0,0.18)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
   ctx.beginPath();
-  ctx.roundRect(x0, y0, cw, ch, 20);
+  ctx.roundRect(x0, y0, cw, ch, r);
   ctx.fillStyle = "#123d27";
   ctx.fill();
   ctx.restore();
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x0, y0, cw, ch, 20);
+  ctx.roundRect(x0, y0, cw, ch, r);
   ctx.clip();
   ctx.drawImage(card, x0, y0, cw, ch);
   ctx.restore();
 
+  // Estado del pago
+  const cy = y0 + ch + 88;
+  const ty = cy + 66;
   ctx.textAlign = "center";
-  ctx.fillStyle = "#aab9b1";
-  ctx.font = `500 22px ${FONT}`;
-  ctx.fillText("Capta Card · Mastercard", cx, y0 + ch + 40);
-
-  const cy = 690;
+  ctx.font = `400 25px ${FONT}`;
   if (state === "idle") {
-    ctx.fillStyle = "rgba(74,222,128,0.12)";
-    ctx.beginPath();
-    ctx.arc(cx, cy, 82, 0, Math.PI * 2);
-    ctx.fill();
-    drawContactless(ctx, cx + 14, cy, 110, "#4ade80");
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `700 30px ${FONT}`;
-    ctx.fillText("Acerca a la terminal", cx, cy + 130);
+    drawReaderIcon(ctx, cx, cy, blue);
+    ctx.fillStyle = "#6e6e73";
+    ctx.fillText("Acercar al lector", cx, ty);
   } else if (state === "reading") {
-    ctx.strokeStyle = "rgba(255,255,255,0.12)";
-    ctx.lineWidth = 12;
+    ctx.strokeStyle = "rgba(10,132,255,0.18)";
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
-    ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 37, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = "#a3e635";
+    ctx.strokeStyle = blue;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc(cx, cy, 62, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.04, p));
+    ctx.arc(cx, cy, 37, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.04, p));
     ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `700 30px ${FONT}`;
-    ctx.fillText("Procesando…", cx, cy + 130);
+    ctx.fillStyle = "#6e6e73";
+    ctx.fillText("Procesando…", cx, ty);
   } else {
-    ctx.fillStyle = "#4ade80";
+    ctx.strokeStyle = blue;
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
-    ctx.arc(cx, cy, 72, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#062014";
-    ctx.lineWidth = 15;
+    ctx.arc(cx, cy, 37, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(cx - 30, cy + 2);
-    ctx.lineTo(cx - 6, cy + 26);
-    ctx.lineTo(cx + 32, cy - 22);
+    ctx.moveTo(cx - 15, cy + 1);
+    ctx.lineTo(cx - 4, cy + 12);
+    ctx.lineTo(cx + 16, cy - 11);
     ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `700 34px ${FONT}`;
-    ctx.fillText("Pago aprobado", cx, cy + 128);
-    ctx.fillStyle = "#c2cec8";
-    ctx.font = `500 24px ${FONT}`;
-    ctx.fillText("$349.00 MXN", cx, cy + 170);
+    ctx.fillStyle = "#1c1c1e";
+    ctx.font = `600 25px ${FONT}`;
+    ctx.fillText("Listo", cx, ty);
   }
 
+  drawCardStack(ctx, W, H);
+
   // Barra de inicio
-  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.fillStyle = "#000000";
   ctx.beginPath();
-  ctx.roundRect(cx - 70, H - 26, 140, 7, 4);
+  ctx.roundRect(cx - 68, H - 22, 136, 6, 3);
   ctx.fill();
   ctx.textAlign = "left";
 }
@@ -192,11 +255,11 @@ export function buildPhone(env: Texture, card: HTMLImageElement) {
   bodyGeo.translate(0, 0, -PHONE_D / 2);
   const frame = trackM(
     new MeshPhysicalMaterial({
-      color: 0x2b302d,
+      color: 0x3a3b3e,
       envMap: env,
-      envMapIntensity: 1,
-      metalness: 0.75,
-      roughness: 0.28,
+      envMapIntensity: 1.1,
+      metalness: 0.88,
+      roughness: 0.3,
       clearcoat: 0.6,
       clearcoatRoughness: 0.2,
     }),
@@ -214,8 +277,8 @@ export function buildPhone(env: Texture, card: HTMLImageElement) {
   group.add(glass);
 
   const canvas = document.createElement("canvas");
-  canvas.width = PX_W;
-  canvas.height = PX_H;
+  canvas.width = PX_W * SCALE;
+  canvas.height = PX_H * SCALE;
   const ctx = canvas.getContext("2d")!;
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
@@ -245,32 +308,70 @@ export function buildPhone(env: Texture, card: HTMLImageElement) {
   volDown.position.y = 0.33;
   group.add(volDown);
 
-  // Reverso: módulo de cámaras (visible cuando el celular gira al entrar)
+  // Reverso estilo iPhone Pro: vidrio mate, módulo cuadrado de cámaras con
+  // tres lentes, flash, LiDAR y micrófono (visible cuando el celular gira al entrar)
   const back = -faceZ - 0.001;
+  const backGlass = new Mesh(
+    track(roundedPlane(PHONE_W - 0.02, PHONE_H - 0.02, 0.16)),
+    trackM(new MeshPhysicalMaterial({ color: 0x2c2d30, roughness: 0.62, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.6, envMap: env, envMapIntensity: 0.7 })),
+  );
+  backGlass.rotation.y = Math.PI;
+  backGlass.position.z = back;
+  group.add(backGlass);
+
+  const MOD = 0.47;
+  const modX = PHONE_W / 2 - 0.045 - MOD / 2;
+  const modY = PHONE_H / 2 - 0.045 - MOD / 2;
+  const MOD_D = 0.016;
   const moduleMesh = new Mesh(
-    track(new ExtrudeGeometry(roundedRect(0.38, 0.38, 0.09), { depth: 0.02, bevelEnabled: false, curveSegments: 12 })),
-    trackM(new MeshPhysicalMaterial({ color: 0x1d211f, metalness: 0.5, roughness: 0.3, envMap: env, envMapIntensity: 0.8 })),
+    track(
+      new ExtrudeGeometry(roundedRect(MOD, MOD, 0.115), {
+        depth: MOD_D,
+        bevelEnabled: true,
+        bevelThickness: 0.006,
+        bevelSize: 0.006,
+        bevelSegments: 4,
+        curveSegments: 20,
+      }),
+    ),
+    trackM(new MeshPhysicalMaterial({ color: 0x26272a, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMap: env, envMapIntensity: 1 })),
   );
   moduleMesh.rotation.y = Math.PI;
-  moduleMesh.position.set(PHONE_W / 2 - 0.26, PHONE_H / 2 - 0.27, back);
+  moduleMesh.position.set(modX, modY, back);
   group.add(moduleMesh);
-  const lensGeo = track(new CylinderGeometry(0.065, 0.065, 0.03, 24));
-  const lensMat = trackM(new MeshPhysicalMaterial({ color: 0x050505, roughness: 0.05, clearcoat: 1, envMap: env }));
+
+  // Las piezas del módulo se colocan desde su cara (x se invierte al verlo por detrás)
+  const modFace = back - MOD_D - 0.006;
+  const at = (mesh: Mesh, dx: number, dy: number, h: number) => {
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.set(modX - dx, modY + dy, modFace - h / 2);
+    group.add(mesh);
+  };
+  const ringGeo = track(new CylinderGeometry(0.094, 0.1, 0.034, 56));
+  const ringMat = trackM(new MeshPhysicalMaterial({ color: 0x1e1f22, metalness: 0.85, roughness: 0.28, envMap: env, envMapIntensity: 0.9 }));
+  const lensGeo = track(new CylinderGeometry(0.077, 0.077, 0.038, 56));
+  const lensMat = trackM(new MeshPhysicalMaterial({ color: 0x030305, roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0, envMap: env, envMapIntensity: 0.9 }));
+  const innerGeo = track(new CylinderGeometry(0.036, 0.036, 0.04, 40));
+  const innerMat = trackM(new MeshPhysicalMaterial({ color: 0x0a0d18, roughness: 0.05, clearcoat: 1, envMap: env, envMapIntensity: 1.1 }));
+  const L = 0.112;
   [
-    [-0.08, 0.08],
-    [-0.08, -0.08],
-    [0.08, 0],
+    [-L, L],
+    [-L, -L],
+    [L, 0],
   ].forEach(([dx, dy]) => {
-    const lens = new Mesh(lensGeo, lensMat);
-    lens.rotation.x = Math.PI / 2;
-    lens.position.set(PHONE_W / 2 - 0.26 + dx, PHONE_H / 2 - 0.27 + dy, back - 0.03);
-    group.add(lens);
+    at(new Mesh(ringGeo, ringMat), dx, dy, 0.034);
+    at(new Mesh(lensGeo, lensMat), dx, dy, 0.038);
+    at(new Mesh(innerGeo, innerMat), dx, dy, 0.04);
   });
+  // Flash, LiDAR y micrófono
+  at(new Mesh(track(new CylinderGeometry(0.032, 0.032, 0.008, 32)), trackM(new MeshPhysicalMaterial({ color: 0xf3efe2, roughness: 0.3, emissive: 0x3a382f }))), L, 0.155, 0.008);
+  at(new Mesh(track(new CylinderGeometry(0.03, 0.03, 0.008, 32)), trackM(new MeshPhysicalMaterial({ color: 0x0b0b0d, roughness: 0.05, clearcoat: 1, envMap: env }))), L, -0.155, 0.008);
+  at(new Mesh(track(new CylinderGeometry(0.008, 0.008, 0.004, 16)), trackM(new MeshBasicMaterial({ color: 0x050505 }))), 0.03, -0.07, 0.004);
 
   // Estado de la pantalla (solo se redibuja al cambiar)
   let lastKey = "";
   const setState = (state: PhoneState, p = 0) => {
-    const key = state === "reading" ? `r${Math.round(p * 30)}` : state;
+    const key = state === "reading" ? `r${Math.round(p * 20)}` : state;
     if (key === lastKey) return;
     lastKey = key;
     drawScreen(ctx, card, state, p);

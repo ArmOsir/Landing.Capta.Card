@@ -10,7 +10,6 @@
  * Unidades: el frente mide 1.7 de ancho por 3.2 de alto, centrado en el origen.
  */
 import {
-  AdditiveBlending,
   BoxGeometry,
   CanvasTexture,
   CapsuleGeometry,
@@ -476,27 +475,6 @@ export function buildTerminal(envTexture: Texture) {
   emblem.position.set(-0.05, logoY - 0.34, FRONT_Z + 0.004);
   group.add(emblem);
 
-  // ── Ondas de lectura: salen del frente hacia la tarjeta ──
-  const waves = new Group();
-  const waveMats: MeshBasicMaterial[] = [];
-  for (let i = 0; i < 3; i++) {
-    const mat = trackM(
-      new MeshBasicMaterial({
-        color: i === 1 ? 0xa3e635 : 0x4ade80,
-        transparent: true,
-        opacity: 0,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        side: DoubleSide,
-        toneMapped: false,
-      }),
-    );
-    waveMats.push(mat);
-    waves.add(new Mesh(track(new TorusGeometry(0.5, 0.012, 8, 64)), mat));
-  }
-  waves.position.set(0, screenY, FRONT_Z + 0.05);
-  group.add(waves);
-
   // ── Ticket: sale por la ranura de la impresora ──
   const receiptTex = canvasTexture(400, 500, drawReceipt).tex;
   textures.push(receiptTex);
@@ -524,16 +502,6 @@ export function buildTerminal(envTexture: Texture) {
       lastKey = key;
       drawScreen(screen.ctx, state, t, pulse);
       screen.tex.needsUpdate = true;
-    },
-    /** Intensidad 0–1 y fase (segundos) de las ondas de lectura. */
-    setWaves(intensity: number, time: number) {
-      waves.children.forEach((ring, i) => {
-        const phase = (time * 0.9 + i / 3) % 1;
-        ring.scale.setScalar(0.25 + phase * 0.85);
-        ring.position.z = phase * 0.25;
-        waveMats[i].opacity = intensity * (1 - phase) * 0.9;
-      });
-      waves.visible = intensity > 0.01;
     },
     setEmblem(pulse: number) {
       emblemMat.opacity = 0.45 + pulse * 0.55;

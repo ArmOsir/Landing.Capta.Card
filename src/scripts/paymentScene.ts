@@ -5,7 +5,7 @@
  * Guion (p = avance del scroll dentro de la sección, 0 → 1):
  *   0.00–0.15  La terminal sube entre luciérnagas; la pantalla pide la tarjeta.
  *   0.14–0.42  La Capta Card entra girando y se acerca a la terminal.
- *   0.42–0.56  Toca la pantalla: ondas de lectura y barra de progreso.
+ *   0.42–0.56  Toca la pantalla: lectura con barra de progreso.
  *   0.53–0.72  "Pago aprobado": destello verde, hojas que brotan y ticket impreso.
  *   0.52–1.00  La tarjeta se retira y se queda flotando junto a la terminal.
  *
@@ -38,6 +38,7 @@ import {
   Scene,
   Shape,
   ShapeGeometry,
+  type Texture,
   Vector3,
   WebGLRenderer,
 } from "three";
@@ -53,6 +54,8 @@ export interface PaymentScene {
 interface Options {
   front: string;
   back: string;
+  /** Imagen de la tarjeta dentro del Wallet del celular (por defecto, front). */
+  phoneCard?: string;
   /** Avance real del scroll, 0–1. */
   getProgress(): number;
   /** Se llama en cada frame con el avance suavizado (para sincronizar textos). */
@@ -139,34 +142,40 @@ export async function createPaymentScene(stage: HTMLElement, options: Options): 
   const terminal = buildTerminal(env);
   scene.add(terminal.group);
 
-  // ── Tarjeta ──
-  const anisotropy = renderer.capabilities.getMaxAnisotropy();
-  let frontMap, backMap;
-  try {
-    await document.fonts?.ready;
-    [frontMap, backMap] = await Promise.all([
-      // En la escena la tarjeta nunca ocupa más de ~600 px: 1024 px basta
-      svgTexture(options.front, anisotropy, 1024),
-      svgTexture(options.back, anisotropy, 1024),
-    ]);
-  } catch {
-    terminal.dispose();
-    renderer.dispose();
-    return null;
-  }
-  const card = buildCard(frontMap, backMap, env);
-  // Con device "phone" se acerca un celular con la Capta Card en su Wallet
-  const usePhone = options.device === "phone";
+  // ── Celular o tarjeta ──
+  // Con device "phone" se acerca un celular con la Capta Card en su Wallet.
+  // La tarjeta 3D (y sus dos texturas) solo se prepara si no hay celular.
+  await document.fonts?.ready;
   let phone: Phone3D | null = null;
-  if (usePhone) {
+  if (options.device === "phone") {
     try {
-      phone = buildPhone(env, await loadImage(options.front));
+      phone = buildPhone(env, await loadImage(options.phoneCard ?? options.front));
       scene.add(phone.group);
     } catch {
       phone = null;
     }
   }
-  if (!phone) scene.add(card.group);
+  let card: ReturnType<typeof buildCard> | null = null;
+  const cardMaps: Texture[] = [];
+  if (!phone) {
+    const anisotropy = renderer.capabilities.getMaxAnisotropy();
+    try {
+      cardMaps.push(
+        ...(await Promise.all([
+          // En la escena la tarjeta nunca ocupa más de ~600 px: 1024 px basta
+          svgTexture(options.front, anisotropy, 1024),
+          svgTexture(options.back, anisotropy, 1024),
+        ])),
+      );
+    } catch {
+      terminal.dispose();
+      renderer.dispose();
+      return null;
+    }
+    card = buildCard(cardMaps[0], cardMaps[1], env);
+    scene.add(card.group);
+  }
+  const device = (phone?.group ?? card?.group)!;
   // Un celular mide alrededor del 80% del alto de la terminal
   const CARD_SCALE = phone ? 1.25 : 0.6;
   // El celular es más alto que la tarjeta: toca la terminal un poco más abajo
@@ -345,12 +354,12 @@ export async function createPaymentScene(stage: HTMLElement, options: Options): 
     terminal.group.rotation.set(0.22 - 0.36 * enter, -0.9 + 1.25 * enter, 0);
     terminal.group.updateMatrixWorld();
 
-    // Pantalla
-    if (p < 0.45) terminal.setScreen("amount", 0, pulse);
+    // Pantalla: el halo queda fijo para no redibujar ni volver a subir la
+    // textura (552×784) en cada cuadro; el emblema de abajo sí late
+    if (p < 0.45) terminal.setScreen("amount", 0, 0.5);
     else if (p < 0.53) terminal.setScreen("reading", seg(p, 0.45, 0.53, (t) => t), 0);
-    else terminal.setScreen("approved", seg(p, 0.53, 0.6, (t) => t), (Math.sin(time * 2.4) + 1) / 2);
+    else terminal.setScreen("approved", seg(p, 0.53, 0.6, (t) => t), 0.5);
     terminal.setEmblem(p < 0.53 ? pulse : 1);
-    terminal.setWaves(seg(p, 0.42, 0.46) * (1 - seg(p, 0.52, 0.56)), time);
     terminal.setReceipt(seg(p, 0.56, 0.72));
     if (phone) {
       if (p < 0.45) phone.setState("idle");
@@ -365,7 +374,7 @@ export async function createPaymentScene(stage: HTMLElement, options: Options): 
     ffMat.size = 0.16 + approve * 0.08;
 
     // ── Tarjeta ──
-    const g = phone ? phone.group : card.group;
+    const g = device;
     const termQ = terminal.group.quaternion;
     if (p < 0.32) {
       const t = seg(p, 0.14, 0.32);
@@ -453,10 +462,10 @@ export async function createPaymentScene(stage: HTMLElement, options: Options): 
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", kick);
-      card.dispose();
+      card?.dispose();
       phone?.dispose();
       terminal.dispose();
-      [frontMap, backMap, env, glow].forEach((t) => t.dispose());
+      [...cardMaps, env, glow].forEach((t) => t.dispose());
       [ffGeo, leafGeo].forEach((g) => g.dispose());
       [ffMat, leafMat].forEach((m) => m.dispose());
       leaves.dispose();
