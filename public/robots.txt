@@ -1,0 +1,7 @@
+# Capta Card — https://captacard.com.mx
+# /propuesta no se bloquea aquí: lleva "noindex" y los buscadores necesitan
+# poder leer la página para respetarlo.
+User-agent: *
+Allow: /
+
+Sitemap: https://captacard.com.mx/sitemap-index.xml

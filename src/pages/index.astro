@@ -17,14 +17,16 @@ import SecurityP3 from "../components/p3/SecurityP3.astro";
 import FaqP3 from "../components/p3/FaqP3.astro";
 import CtaP3 from "../components/p3/CtaP3.astro";
 import FooterP3 from "../components/p3/FooterP3.astro";
+import { faqSchema, organizationSchema, websiteSchema } from "../data/schema";
 import "../styles/global.css";
 import "../styles/p3.css";
 ---
 
 <BaseLayout
-  title="Capta Card — el crédito que hace crecer tu futuro"
-  description="Conoce Capta Card, la tarjeta de crédito Mastercard de la comunidad Capta. Sin anualidad, paga con un toque y controla tu tarjeta desde la app."
+  title="Capta Card | Tarjeta de crédito Mastercard por invitación"
+  description="Capta Card es la tarjeta de crédito Mastercard de la comunidad Capta. Sin anualidad, paga con un toque desde tu celular y controla tu tarjeta en la app."
   theme="light"
+  schema={[organizationSchema, websiteSchema, faqSchema]}
 >
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <HeroP3 />

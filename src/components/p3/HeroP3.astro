@@ -82,10 +82,10 @@
         >
           <div class="landing-card-flipper" id="capta-card-3d" data-card-flipper>
             <div class="landing-card-face landing-card-face--front">
-              <img src="/images/TC%20Capta%20Card%20frente.svg" alt="" width="482" height="300" fetchpriority="high" draggable="false" />
+              <img src="/images/capta-card-frente.svg" alt="" width="482" height="300" fetchpriority="high" draggable="false" />
             </div>
             <div class="landing-card-face landing-card-face--back">
-              <img src="/images/TC%20Capta%20Card%20trasera.svg" alt="" width="482" height="300" loading="lazy" decoding="async" draggable="false" />
+              <img src="/images/capta-card-reverso.svg" alt="" width="482" height="300" loading="lazy" decoding="async" draggable="false" />
             </div>
           </div>
         </div>
@@ -157,8 +157,8 @@
           const { createCard3D } = await import("../../scripts/card3d");
           const wasBack = cardFlipper.classList.contains("is-flipped");
           card3d = await createCard3D(cardTilt, {
-            front: "/images/TC%20Capta%20Card%20frente.svg",
-            back: "/images/TC%20Capta%20Card%20trasera.svg",
+            front: "/images/capta-card-frente.svg",
+            back: "/images/capta-card-reverso.svg",
             onSideChange: announce,
           });
           if (!card3d) return;

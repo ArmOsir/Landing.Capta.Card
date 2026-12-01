@@ -44,6 +44,10 @@ interface Options {
   back: string;
   /** Se llama cuando el usuario gira la tarjeta arrastrando. */
   onSideChange?: (isBack: boolean) => void;
+  /** Tarjeta de pie (vertical), girando sobre su eje largo. */
+  portrait?: boolean;
+  /** Giro continuo en radianes por segundo (0 = solo el vaivén suave). */
+  spin?: number;
 }
 
 export const CARD_W = 3.2;
@@ -225,8 +229,15 @@ export async function createCard3D(container: HTMLElement, options: Options): Pr
     return null;
   }
 
-  const { group: card, dispose: disposeCard } = buildCard(frontMap, backMap, envTexture);
+  const { group: inner, dispose: disposeCard } = buildCard(frontMap, backMap, envTexture);
+  // El giro se aplica a un pivote; de pie, la tarjeta se acuesta 90° dentro de él
+  const card = new Group();
+  if (options.portrait) inner.rotation.z = Math.PI / 2;
+  card.add(inner);
   scene.add(card);
+  const spin = options.spin ?? 0;
+  let spinAngle = 0;
+  let lastT = 0;
 
   // ── Tamaño: la tarjeta ocupa el mismo ancho que la versión plana ──
   const resize = () => {
@@ -235,8 +246,8 @@ export async function createCard3D(container: HTMLElement, options: Options): Pr
     const h = Math.max(1, rect.height * CANVAS_SCALE);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const visibleWidth = CARD_W * CANVAS_SCALE;
-    const visibleHeight = visibleWidth / camera.aspect;
+    // De pie, el lado largo de la tarjeta llena el alto del contenedor
+    const visibleHeight = options.portrait ? CARD_W * CANVAS_SCALE : (CARD_W * CANVAS_SCALE) / camera.aspect;
     camera.position.set(0, 0, visibleHeight / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2)));
     camera.updateProjectionMatrix();
   };
@@ -318,7 +329,9 @@ export async function createCard3D(container: HTMLElement, options: Options): Pr
     const t = (now - start) / 1000;
 
     if (!dragging) dragOffset *= 0.86;
-    const idleY = Math.sin(t * 0.45) * 0.22;
+    if (!dragging) spinAngle += Math.min(0.05, t - lastT) * spin;
+    lastT = t;
+    const idleY = spin ? spinAngle : Math.sin(t * 0.45) * 0.22;
     const idleX = Math.sin(t * 0.35) * 0.06;
     const goalY = targetY() + idleY + tiltX * 0.5;
     const goalX = idleX - tiltY * 0.35;

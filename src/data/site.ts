@@ -44,6 +44,30 @@ export const legal = {
   profecoRegistry: "",
 };
 
+/**
+ * Preguntas frecuentes de la landing. También alimentan los datos
+ * estructurados FAQPage (src/data/schema.ts).
+ */
+export const faq = [
+  {
+    q: "¿Cómo obtengo mi Capta Card?",
+    a: "Por ahora es solo por invitación. Si recibiste tu SMS, descarga la app, regístrate y verifica tu identidad.",
+  },
+  {
+    q: "¿Cuánto cuesta?",
+    a: "La tasa de interés es fija de 65% anual y la tarjeta no tiene anualidad. Consulta comisiones y CAT en la app.",
+  },
+  {
+    q: "¿Por qué mi tarjeta no trae mi nombre?",
+    a: "Es una tarjeta innominada: no lleva nombre impreso y queda vinculada a ti en cuanto la activas en la app.",
+  },
+  {
+    q: "¿Qué hago si veo un cargo que no reconozco?",
+    a: "Bloquea tu tarjeta desde la app y presenta tu aclaración. Te entregaremos un folio para darle seguimiento.",
+  },
+  { q: "¿Puedo pagar más de lo que debo?", a: "No. El pago máximo es tu saldo total." },
+];
+
 /** Etapas de lanzamiento: Capta Card llega solo por invitación, en este orden. */
 export const rollout = [
   { group: "Friends & Family", detail: "Colaboradores de Capta", when: "Diciembre 2026" },
@@ -78,7 +102,8 @@ export const legalPages = [
   { slug: "aclaraciones", title: "Aclaraciones y atención", short: "Aclaraciones" },
 ] as const;
 
-export const legalHref = (slug: (typeof legalPages)[number]["slug"]) => `/legal/${slug}`;
+/** Con diagonal final: así es la URL canónica que genera el build (sin redirección extra). */
+export const legalHref = (slug: (typeof legalPages)[number]["slug"]) => `/legal/${slug}/`;
 
 /** Autoridad competente en la vía administrativa (Capta es Entidad Comercial, no entidad financiera). */
 export const profeco = {

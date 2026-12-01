@@ -1,0 +1,487 @@
+---
+/**
+ * Página de "no encontrada" con el lenguaje de un pago: la Capta Card gira
+ * en 3D (la misma del Hero) en el lugar del 0, junto a un comprobante.
+ * La tarjeta 3D se carga después de la página; antes se ve una versión plana.
+ * nginx debe servirla con estado 404 (error_page 404 /404.html;). No se indexa.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { contact, legalHref } from "../data/site";
+import "../styles/global.css";
+
+const leaves = [
+  { x: "8%", y: "18%", s: 46, r: -24, d: 0 },
+  { x: "88%", y: "14%", s: 34, r: 38, d: -2.4 },
+  { x: "14%", y: "78%", s: 28, r: 62, d: -4.1 },
+  { x: "82%", y: "74%", s: 52, r: -50, d: -1.3 },
+  { x: "50%", y: "6%", s: 22, r: 12, d: -3.2 },
+];
+---
+
+<BaseLayout
+  title="Página no encontrada — Capta Card"
+  description="La página que buscas no existe o cambió de dirección."
+  noindex
+>
+  <div class="nf">
+    <div class="nf__bg" aria-hidden="true">
+      <span class="nf__grid"></span>
+      {
+        leaves.map((l) => (
+          <svg
+            class="nf__leaf"
+            viewBox="0 0 40 40"
+            style={`--x:${l.x};--y:${l.y};--s:${l.s}px;--r:${l.r}deg;--d:${l.d}s`}
+          >
+            <path d="M20 5C12 13 10 20 12.5 26.5 14 31 17 34 20 36c3-2 6-5 7.5-9.5C30 20 28 13 20 5Z" />
+            <path d="M20 12v22" class="nf__vein" />
+          </svg>
+        ))
+      }
+    </div>
+
+    <header class="nf__top">
+      <a href="/" aria-label="Capta Card, inicio">
+        <img src="/images/logo-capta.png" alt="Capta Card" width="473" height="200" />
+      </a>
+    </header>
+
+    <main class="nf__main">
+      <div class="nf__stage" aria-hidden="true">
+        <span class="nf__chip">
+          <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6z" /><path d="m9 12 2 2 4-4" /></svg>
+          Tu tarjeta está segura
+        </span>
+
+        <div class="nf__digits">
+          <span class="nf__digit">4</span>
+          <span class="nf__card-wrap">
+            <span class="nf__card">
+              <span class="nf__face"><img src="/images/capta-card-frente.svg" alt="" width="482" height="300" draggable="false" /></span>
+            </span>
+            <span class="nf__shadow"></span>
+          </span>
+          <span class="nf__digit">4</span>
+        </div>
+
+        <div class="nf__ticket">
+          <p class="nf__ticket-head">Comprobante</p>
+          <dl>
+            <div><dt>Código</dt><dd>404</dd></div>
+            <div><dt>Página</dt><dd>No encontrada</dd></div>
+            <div><dt>Cargo</dt><dd>$0.00 MXN</dd></div>
+          </dl>
+          <p class="nf__ticket-foot">Sin movimientos en tu cuenta</p>
+        </div>
+      </div>
+
+      <p class="nf__kicker">Error 404 · Página no encontrada</p>
+      <h1>Ups, esta página <br /><span>no existe</span></h1>
+      <div class="nf__actions">
+        <a class="btn btn--primary" href="/">Regresar al inicio</a>
+        <a class="btn btn--ghost" href="/#ayuda">Ver preguntas frecuentes</a>
+      </div>
+      <nav class="nf__links" aria-label="Otras páginas">
+        <a href="/#beneficios">Beneficios</a>
+        <a href="/#wallet">Paga con un toque</a>
+        <a href={legalHref("aclaraciones")}>Aclaraciones y atención</a>
+        <a href={`mailto:${contact.supportEmail}`}>{contact.supportEmail}</a>
+      </nav>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  // La Capta Card en 3D (la misma del Hero), de pie y girando. Mientras carga,
+  // o si no hay WebGL o se pidió reducir el movimiento, se ve la versión plana.
+  const cardWrap = document.querySelector<HTMLElement>(".nf__card-wrap");
+  if (cardWrap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    import("../scripts/card3d")
+      .then(({ createCard3D }) =>
+        createCard3D(cardWrap, {
+          front: "/images/capta-card-frente.svg",
+          back: "/images/capta-card-reverso.svg",
+          portrait: true,
+          spin: 0.9,
+        }),
+      )
+      .then((card) => card && cardWrap.classList.add("is-3d"))
+      .catch(() => {});
+  }
+
+  // Inclinación suave del 404 siguiendo el mouse (solo con puntero fino y si se permite movimiento)
+  const stage = document.querySelector<HTMLElement>(".nf__stage");
+  const fine = window.matchMedia("(pointer: fine)").matches;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (stage && fine && !reduce) {
+    let raf = 0;
+    window.addEventListener("pointermove", (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const x = e.clientX / window.innerWidth - 0.5;
+        const y = e.clientY / window.innerHeight - 0.5;
+        stage.style.setProperty("--tx", `${x * 10}deg`);
+        stage.style.setProperty("--ty", `${y * -8}deg`);
+      });
+    });
+  }
+</script>
+
+<style>
+  .nf {
+    --ink: #123523;
+    --green: #218b43;
+    --lime: #a3e635;
+    --muted: #3d5a47;
+    --size: clamp(6.5rem, 24vw, 15rem);
+
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(55% 45% at 50% 34%, rgb(163 230 53 / 28%), transparent 70%),
+      radial-gradient(40% 40% at 90% 100%, rgb(33 139 67 / 14%), transparent 70%),
+      linear-gradient(180deg, #f4fbf2, var(--bg));
+  }
+
+  /* ── Fondo: cuadrícula de puntos y hojas flotando ── */
+  .nf__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .nf__grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(18 53 35 / 13%) 1.2px, transparent 1.4px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 80%);
+  }
+  .nf__leaf {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    fill: var(--lime);
+    opacity: 0.55;
+    filter: drop-shadow(0 8px 10px rgb(18 53 35 / 16%));
+    transform: rotate(var(--r));
+    animation: nf-drift 9s ease-in-out var(--d) infinite;
+  }
+  .nf__vein {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.5;
+  }
+
+  /* ── Encabezado ── */
+  .nf__top {
+    position: relative;
+    padding: 22px clamp(16px, 4vw, 48px);
+  }
+  .nf__top img {
+    display: block;
+    width: 118px;
+    height: auto;
+  }
+
+  /* ── Contenido ── */
+  .nf__main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 56px;
+    text-align: center;
+  }
+
+  .nf__stage {
+    --tx: 0deg;
+    --ty: 0deg;
+    position: relative;
+    margin: 8px 0 6px;
+    perspective: 1100px;
+  }
+  .nf__digits {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 1.6vw, 18px);
+    transform: rotateX(var(--ty)) rotateY(var(--tx));
+    transform-style: preserve-3d;
+    transition: transform 400ms ease-out;
+  }
+  .nf__digit {
+    color: var(--ink);
+    font-size: var(--size);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    background: linear-gradient(170deg, #2a7a45 0%, var(--ink) 55%, #0b2417 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 #0e2c1c) drop-shadow(0 4px 0 #0b2417) drop-shadow(0 18px 22px rgb(18 53 35 / 28%));
+  }
+
+  /* La Capta Card ocupa el lugar del 0 (de pie, girando) */
+  .nf__card-wrap {
+    position: relative;
+    display: grid;
+    width: calc(var(--size) * 0.46);
+    height: calc(var(--size) * 0.74);
+    place-items: center;
+    perspective: 900px;
+  }
+  .nf__card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: rotateY(-14deg);
+    transition: opacity 400ms ease;
+  }
+  /* Con la versión 3D lista, la plana se oculta */
+  .nf__card-wrap.is-3d .nf__card {
+    opacity: 0;
+  }
+  .nf__card-wrap :global(.card3d-canvas) {
+    position: absolute;
+    z-index: 1;
+    top: -25%;
+    left: -25%;
+    width: 150%;
+    height: 150%;
+    pointer-events: none;
+    animation: nf-in 500ms ease both;
+  }
+  /* Decorativa: no se arrastra, selecciona ni abre menú */
+  .nf__card-wrap {
+    -webkit-touch-callout: none;
+    user-select: none;
+    pointer-events: none;
+  }
+  .nf__face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: calc(var(--size) * 0.045);
+    background: #123d27;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 14%),
+      0 18px 34px rgb(11 36 23 / 32%);
+  }
+  /* La imagen es horizontal: se gira 90° para llenar la tarjeta de pie */
+  .nf__face img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--size) * 0.74);
+    height: calc(var(--size) * 0.46);
+    max-width: none;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+  .nf__shadow {
+    position: absolute;
+    bottom: calc(var(--size) * -0.16);
+    left: 50%;
+    width: 120%;
+    height: calc(var(--size) * 0.08);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(11 36 23 / 30%), transparent);
+    transform: translateX(-50%);
+    animation: nf-shadow 4.5s ease-in-out infinite;
+  }
+
+  /* Comprobante y etiqueta flotando a los lados */
+  .nf__ticket {
+    position: absolute;
+    top: 6%;
+    right: calc(var(--size) * -0.95);
+    width: 188px;
+    padding: 16px 16px 22px;
+    color: var(--ink);
+    font-size: 13px;
+    text-align: left;
+    background: #fff;
+    box-shadow: 0 18px 36px rgb(18 53 35 / 16%);
+    transform: rotate(6deg);
+    animation: nf-ticket 6s ease-in-out infinite;
+    /* borde inferior dentado, como papel térmico */
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  }
+  .nf__ticket-head {
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgb(18 53 35 / 30%);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .nf__ticket dl {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+  }
+  .nf__ticket dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .nf__ticket dt {
+    color: var(--muted);
+  }
+  .nf__ticket dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .nf__ticket-foot {
+    margin: 12px 0 0;
+    padding-top: 8px;
+    border-top: 1px dashed rgb(18 53 35 / 30%);
+    color: var(--green);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .nf__chip {
+    position: absolute;
+    bottom: 10%;
+    left: calc(var(--size) * -0.85);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px 10px 12px;
+    border: 1px solid rgb(33 139 67 / 16%);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: rgb(255 255 255 / 88%);
+    box-shadow: 0 14px 30px rgb(18 53 35 / 14%);
+    backdrop-filter: blur(6px);
+    transform: rotate(-4deg);
+    animation: nf-chip 5s ease-in-out -1.5s infinite;
+  }
+  .nf__chip svg {
+    width: 22px;
+    height: 22px;
+    padding: 3px;
+    border-radius: 50%;
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+    background: var(--green);
+  }
+
+  /* Textos */
+  .nf__kicker {
+    margin: 34px 0 10px;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  h1 {
+    max-width: 16ch;
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2rem, 5.4vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  h1 span {
+    color: var(--green);
+  }
+  .nf__actions {
+    display: flex;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    margin-top: 30px;
+    font-size: 0.95rem;
+  }
+  .nf__links a {
+    color: var(--green);
+    font-weight: 600;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* En pantallas medianas y chicas, el comprobante y la etiqueta pasan abajo del 404 */
+  @media (max-width: 900px) {
+    .nf__stage {
+      display: grid;
+      justify-items: center;
+    }
+    .nf__ticket,
+    .nf__chip {
+      position: relative;
+      top: auto;
+      right: auto;
+      bottom: auto;
+      left: auto;
+    }
+    .nf__chip {
+      order: 2;
+      margin-top: 34px;
+    }
+    .nf__ticket {
+      display: none;
+    }
+  }
+
+  @keyframes nf-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes nf-shadow {
+    50% {
+      opacity: 0.6;
+      scale: 0.85 1;
+    }
+  }
+  @keyframes nf-ticket {
+    50% {
+      translate: 0 -8px;
+      rotate: 2deg;
+    }
+  }
+  @keyframes nf-chip {
+    50% {
+      translate: 0 -7px;
+    }
+  }
+  @keyframes nf-drift {
+    50% {
+      translate: 6px -16px;
+      rotate: 14deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf__shadow,
+    .nf__ticket,
+    .nf__chip,
+    .nf__leaf {
+      animation: none;
+    }
+  }
+</style>
