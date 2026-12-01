@@ -25,7 +25,6 @@ const leaves = [
 >
   <div class="nf">
     <div class="nf__bg" aria-hidden="true">
-      <span class="nf__grid"></span>
       {
         leaves.map((l) => (
           <svg
@@ -105,18 +104,11 @@ const leaves = [
       linear-gradient(180deg, #f4fbf2, var(--bg));
   }
 
-  /* ── Fondo: cuadrícula de puntos y hojas flotando ── */
+  /* ── Fondo: hojas flotando ── */
   .nf__bg {
     position: absolute;
     inset: 0;
     pointer-events: none;
-  }
-  .nf__grid {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgb(18 53 35 / 13%) 1.2px, transparent 1.4px);
-    background-size: 26px 26px;
-    mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 80%);
   }
   .nf__leaf {
     position: absolute;
