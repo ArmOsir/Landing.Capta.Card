@@ -41,12 +41,18 @@ const contrato = legalHref("contrato");
             <td><a href={`mailto:${contact.supportEmail}`}>{contact.supportEmail}</a></td>
           </tr>
           <tr>
-            <th scope="row">Teléfono</th>
-            <td><a href={`tel:+52${contact.phone.replace(/\s+/g, "")}`}>{contact.phone}</a></td>
+            <th scope="row">WhatsApp</th>
+            <td>
+              <a href={`https://wa.me/${contact.whatsapp}`} rel="noopener">{contact.phone}</a>. Chat disponible las 24
+              horas, los 7 días de la semana.
+            </td>
           </tr>
           <tr>
-            <th scope="row">Horario</th>
-            <td>{contact.hours}</td>
+            <th scope="row">Llamadas</th>
+            <td>
+              <a href={`tel:+52${contact.phone.replace(/\s+/g, "")}`}>{contact.phone}</a>. Asesor telefónico de lunes a
+              viernes de 8:00 a 17:00.
+            </td>
           </tr>
           <tr>
             <th scope="row">Domicilio</th>

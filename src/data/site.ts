@@ -8,12 +8,14 @@
 
 export const contact = {
   supportEmail: "soporte@captacard.com",
-  /** WhatsApp en formato internacional, solo dígitos. Ej.: "5215512345678" */
-  whatsapp: "",
-  /** Teléfono de atención tal como se debe mostrar. Ej.: "55 1234 5678" */
+  /** WhatsApp en formato internacional, solo dígitos (mismo número que el teléfono). */
+  whatsapp: "525536484526",
+  /** Teléfono de atención tal como se debe mostrar. Sirve para llamadas y para WhatsApp. */
   phone: "55 3648 4526",
-  /** Horario de atención */
-  hours: "Lunes a viernes de 9:00 a 18:00",
+  /** Chat de WhatsApp (chatbot): disponible siempre */
+  whatsappHours: "24 horas, los 7 días de la semana",
+  /** Llamadas con un asesor */
+  phoneHours: "Lunes a viernes de 8:00 a 17:00",
   /** Domicilio de atención */
   address: "Av. 16 de Septiembre 1660, Int. 1, Col. Centro Sinaloa, C.P. 80000, Culiacán, Sinaloa",
   /** Buzón para ejercer derechos de privacidad (ARCO) */
@@ -54,10 +56,6 @@ export const faq = [
     a: "Por ahora es solo por invitación. Si recibiste tu SMS, descarga la app, regístrate y verifica tu identidad.",
   },
   {
-    q: "¿Cuánto cuesta?",
-    a: "La tasa de interés es fija de 65% anual y la tarjeta no tiene anualidad. Consulta comisiones y CAT en la app.",
-  },
-  {
     q: "¿Por qué mi tarjeta no trae mi nombre?",
     a: "Es una tarjeta innominada: no lleva nombre impreso y queda vinculada a ti en cuanto la activas en la app.",
   },
@@ -66,6 +64,10 @@ export const faq = [
     a: "Bloquea tu tarjeta desde la app y presenta tu aclaración. Te entregaremos un folio para darle seguimiento.",
   },
   { q: "¿Puedo pagar más de lo que debo?", a: "No. El pago máximo es tu saldo total." },
+  {
+    q: "¿Cuál es el horario de atención?",
+    a: `Nuestro chat de WhatsApp al ${contact.phone} te atiende ${contact.whatsappHours.toLowerCase()}. Si prefieres hablar con un asesor, llámanos a ese mismo número de ${contact.phoneHours.toLowerCase()}. También puedes escribirnos a ${contact.supportEmail}.`,
+  },
 ];
 
 /** Etapas de lanzamiento: Capta Card llega solo por invitación, en este orden. */
@@ -94,10 +96,24 @@ export const cycleExample = {
  */
 export const legalDraft = false;
 
+/**
+ * `pdf`: versión descargable del documento oficial (public/docs). Se genera desde
+ * el Word fuente que está en legal-docs/ (Archivo › Guardar como › PDF).
+ */
 export const legalPages = [
-  { slug: "aviso-de-privacidad", title: "Aviso de privacidad", short: "Privacidad" },
-  { slug: "terminos-y-condiciones", title: "Términos y condiciones de la app", short: "Términos" },
-  { slug: "contrato", title: "Contrato de adhesión", short: "Contrato" },
+  {
+    slug: "aviso-de-privacidad",
+    title: "Aviso de privacidad",
+    short: "Privacidad",
+    pdf: "/docs/capta-card-aviso-de-privacidad.pdf",
+  },
+  {
+    slug: "terminos-y-condiciones",
+    title: "Términos y condiciones de la app",
+    short: "Términos",
+    pdf: "/docs/capta-card-terminos-y-condiciones.pdf",
+  },
+  { slug: "contrato", title: "Contrato de adhesión", short: "Contrato", pdf: "/docs/capta-card-contrato-de-adhesion.pdf" },
   { slug: "comisiones-y-cat", title: "Comisiones y CAT", short: "Comisiones y CAT" },
   { slug: "aclaraciones", title: "Aclaraciones y atención", short: "Aclaraciones" },
 ] as const;

@@ -11,9 +11,6 @@ export default defineConfig({
   redirects: {
     "/legal/une-y-aclaraciones": "/legal/aclaraciones/",
     "/legal/politica-de-cookies": "/legal/aviso-de-privacidad/",
-    // Las propuestas de diseño ya no existen: la aprobada es la landing principal
-    "/propuesta-3": "/",
-    "/propuesta": "/",
   },
   integrations: [
     sitemap(),

@@ -33,11 +33,11 @@ const items = [
 ];
 ---
 
-<section class="section" id="beneficios" aria-labelledby="p3-benefits-title">
+<section class="section" id="beneficios" aria-labelledby="home-benefits-title">
   <SectionBackdrop variant="benefits" leaves={false} />
   <div class="section__inner">
     <SectionHeading
-      id="p3-benefits-title"
+      id="home-benefits-title"
       title="Una tarjeta pensada para"
       accent="crecer contigo."
       lead="Sin anualidad, con el respaldo de Mastercard, lista para pagar con un toque desde tu celular y protegida en todo momento."
@@ -46,7 +46,7 @@ const items = [
     <div class="benefits__grid">
       {
         items.map((item, i) => (
-          <a class:list={["card", "benefit", "p3-link-card", { "card--accent": i === 0 }]} href={item.href}>
+          <a class:list={["card", "benefit", "home-link-card", { "card--accent": i === 0 }]} href={item.href}>
             <div class="benefit__top">
               <span class="chip">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -55,7 +55,7 @@ const items = [
                   ))}
                 </svg>
               </span>
-              <span class="p3-arrow" aria-hidden="true">→</span>
+              <span class="home-arrow" aria-hidden="true">→</span>
             </div>
             <h3>{item.title}</h3>
             <p>{item.text}</p>

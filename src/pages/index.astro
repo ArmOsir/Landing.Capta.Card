@@ -1,25 +1,25 @@
 ---
 /**
- * Landing principal de Capta Card (antes "propuesta 3"): diseño y
+ * Landing principal de Capta Card: diseño y
  * animaciones 3D con el contenido autorizado. Tema claro fijo.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import HeroP3 from "../components/p3/HeroP3.astro";
-import BenefitsP3 from "../components/p3/BenefitsP3.astro";
-import AnnualP3 from "../components/p3/AnnualP3.astro";
-import WalletP3 from "../components/p3/WalletP3.astro";
-import MastercardP3 from "../components/p3/MastercardP3.astro";
-import CycleP3 from "../components/p3/CycleP3.astro";
-import AppP3 from "../components/p3/AppP3.astro";
-import StepsP3 from "../components/p3/StepsP3.astro";
-import PayP3 from "../components/p3/PayP3.astro";
-import SecurityP3 from "../components/p3/SecurityP3.astro";
-import FaqP3 from "../components/p3/FaqP3.astro";
-import CtaP3 from "../components/p3/CtaP3.astro";
-import FooterP3 from "../components/p3/FooterP3.astro";
+import Hero from "../components/home/Hero.astro";
+import Benefits from "../components/home/Benefits.astro";
+import Annual from "../components/home/Annual.astro";
+import Wallet from "../components/home/Wallet.astro";
+import Mastercard from "../components/home/Mastercard.astro";
+import Cycle from "../components/home/Cycle.astro";
+import App from "../components/home/App.astro";
+import Steps from "../components/home/Steps.astro";
+import Pay from "../components/home/Pay.astro";
+import Security from "../components/home/Security.astro";
+import Faq from "../components/home/Faq.astro";
+import Cta from "../components/home/Cta.astro";
+import Footer from "../components/home/Footer.astro";
 import { faqSchema, organizationSchema, websiteSchema } from "../data/schema";
 import "../styles/global.css";
-import "../styles/p3.css";
+import "../styles/home.css";
 ---
 
 <BaseLayout
@@ -29,21 +29,21 @@ import "../styles/p3.css";
   schema={[organizationSchema, websiteSchema, faqSchema]}
 >
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <HeroP3 />
+  <Hero />
   <div class="page">
     <main id="contenido">
-      <BenefitsP3 />
-      <AnnualP3 />
-      <WalletP3 />
-      <MastercardP3 />
-      <CycleP3 />
-      <AppP3 />
-      <StepsP3 />
-      <PayP3 />
-      <SecurityP3 />
-      <FaqP3 />
-      <CtaP3 />
+      <Benefits />
+      <Annual />
+      <Wallet />
+      <Mastercard />
+      <Cycle />
+      <App />
+      <Steps />
+      <Pay />
+      <Security />
+      <Faq />
+      <Cta />
     </main>
-    <FooterP3 />
+    <Footer />
   </div>
 </BaseLayout>

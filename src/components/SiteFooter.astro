@@ -23,20 +23,20 @@ const year = new Date().getFullYear();
     <div class="site-footer__contact">
       <h2>Atención a clientes</h2>
       <ul>
-        {contact.phone && (
-          <li>
-            Teléfono: <a href={`tel:${contact.phone.replace(/\s+/g, "")}`}>{contact.phone}</a>
-          </li>
-        )}
         {contact.whatsapp && (
           <li>
-            <a href={supportHref} rel="noopener">Escríbenos por WhatsApp</a>
+            WhatsApp (chat 24/7): <a href={supportHref} rel="noopener">{contact.phone}</a>
+          </li>
+        )}
+        {contact.phone && (
+          <li>
+            Llamadas con asesor: <a href={`tel:+52${contact.phone.replace(/\s+/g, "")}`}>{contact.phone}</a>,{" "}
+            {contact.phoneHours.toLowerCase()}
           </li>
         )}
         <li>
           Correo: <a href={`mailto:${contact.supportEmail}`}>{contact.supportEmail}</a>
         </li>
-        {contact.hours && <li>{contact.hours}</li>}
         <li>
           <a href={legalHref("aclaraciones")}>Aclaraciones, robo o extravío</a>
         </li>

@@ -18,25 +18,25 @@ const uses = [
 const tags = ["Súper", "Gasolina", "Restaurantes", "Compras en línea", "Viajes", "Suscripciones"];
 ---
 
-<section class="section" id="mastercard" aria-labelledby="p3-mc-title">
+<section class="section" id="mastercard" aria-labelledby="home-mc-title">
   <SectionBackdrop variant="gust" leaves={false} />
-  <div class="section__inner p3-split p3-split--flip">
+  <div class="section__inner home-split home-split--flip">
     <div>
-      <p class="p3-kicker">Respaldo Mastercard</p>
+      <p class="home-kicker">Respaldo Mastercard</p>
       <div class="section-heading section-heading--left">
-        <h2 id="p3-mc-title">Llévala a <span>donde vayas.</span></h2>
+        <h2 id="home-mc-title">Llévala a <span>donde vayas.</span></h2>
       </div>
-      <p class="p3-lead">
+      <p class="home-lead">
         Tu Capta Card es parte de la red Mastercard: úsala en tiendas físicas y en línea, en México y en el extranjero.
       </p>
-      <ul class="p3-tags" aria-label="Dónde usarla">
+      <ul class="home-tags" aria-label="Dónde usarla">
         {tags.map((t) => <li>{t}</li>)}
       </ul>
     </div>
-    <div class="p3-uses">
+    <div class="home-uses">
       {
         uses.map((u) => (
-          <article class="card p3-use">
+          <article class="card home-use">
             <span class="chip">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 {u.paths.map((d) => (

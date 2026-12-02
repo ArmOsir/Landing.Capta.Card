@@ -1,0 +1,38 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import SectionBackdrop from "../SectionBackdrop.astro";
+import { contact, faq } from "../../data/site";
+
+const tel = `tel:+52${contact.phone.replace(/s+/g, "")}`;
+
+---
+
+<section class="section" id="ayuda" aria-labelledby="home-faq-title">
+  <SectionBackdrop variant="help" leaves={false} />
+  <div class="section__inner help">
+    <div class="help__intro">
+      <p class="home-kicker">Preguntas frecuentes</p>
+      <SectionHeading id="home-faq-title" title="¿Tienes" accent="dudas?" align="left" />
+      <p class="lead">
+        Escríbenos por <a href={`https://wa.me/${contact.whatsapp}`} rel="noopener">WhatsApp al {contact.phone}</a>:
+        nuestro chat te atiende las 24 horas, los 7 días de la semana. Si prefieres hablar con un asesor,{" "}
+        <a href={tel}>llámanos a ese mismo número</a> de lunes a viernes de 8:00 a 17:00. También puedes escribir a{" "}
+        <a href={`mailto:${contact.supportEmail}`}>{contact.supportEmail}</a>.
+      </p>
+    </div>
+
+    <div class="faq">
+      {
+        faq.map((item, i) => (
+          <details open={i === 0}>
+            <summary>
+              {item.q}
+              <span class="faq__toggle" aria-hidden="true" />
+            </summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

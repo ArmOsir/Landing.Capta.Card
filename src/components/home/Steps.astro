@@ -13,11 +13,11 @@ const steps = [
 const needs = ["Celular con internet", "SMS de invitación", "Identificación oficial vigente"];
 ---
 
-<section class="section section--band" id="descarga" aria-labelledby="p3-steps-title">
+<section class="section section--band" id="descarga" aria-labelledby="home-steps-title">
   <SectionBackdrop variant="journey" leaves={false} />
   <div class="section__inner">
     <SectionHeading
-      id="p3-steps-title"
+      id="home-steps-title"
       title="De tu invitación a tu primera compra,"
       accent="en 5 pasos."
       align="right"
@@ -35,7 +35,7 @@ const needs = ["Celular con internet", "SMS de invitación", "Identificación of
               )}
             </span>
             <div class="card">
-              <h3><span class="p3-sr">Paso {index + 1}: </span>{step.title}</h3>
+              <h3><span class="home-sr">Paso {index + 1}: </span>{step.title}</h3>
               <p>{step.text}</p>
             </div>
           </li>

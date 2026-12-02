@@ -1,0 +1,68 @@
+---
+import SectionBackdrop from "../SectionBackdrop.astro";
+---
+
+<section class="section" id="tu-tarjeta" aria-labelledby="home-app-title">
+  <SectionBackdrop variant="advantages" leaves={false} />
+  <div class="section__inner home-split">
+    <div>
+      <p class="home-kicker">Todo desde la app</p>
+      <div class="section-heading section-heading--left">
+        <h2 id="home-app-title">Tu tarjeta, <span>en tus manos.</span></h2>
+      </div>
+      <p class="home-lead">
+        Consulta tu disponible, revisa tus movimientos y administra tu tarjeta. Si la pierdes o ves un cargo que no
+        reconoces, bloquéala al momento.
+      </p>
+    </div>
+
+    <figure class="home-app" aria-label="Vista de la app Capta Card en un celular">
+      <div class="home-app__phone">
+        <span class="home-app__btn home-app__btn--action" aria-hidden="true"></span>
+        <span class="home-app__btn home-app__btn--vol-up" aria-hidden="true"></span>
+        <span class="home-app__btn home-app__btn--vol-down" aria-hidden="true"></span>
+        <span class="home-app__btn home-app__btn--power" aria-hidden="true"></span>
+        <div class="home-app__bezel">
+        <div class="home-app__screen">
+          <div class="home-app__status" aria-hidden="true">
+            <span class="home-app__time">9:41</span>
+            <span class="home-app__island"></span>
+            <span class="home-app__icons">
+              <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+              <svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l-1.4 1.4a4.4 4.4 0 0 0-6.2 0zM1.3 4.7a9.5 9.5 0 0 1 13.4 0l-1.4 1.4a7.5 7.5 0 0 0-10.6 0z" /></svg>
+              <svg class="home-app__battery" viewBox="0 0 27 12"><rect x="0.5" y="0.5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity="0.4" /><rect x="2" y="2" width="17" height="8" rx="2" /><path d="M25 4v4a2 2 0 0 0 0-4z" opacity="0.4" /></svg>
+            </span>
+          </div>
+          <div class="home-app__top">
+            <img src="/images/logo-capta.png" alt="Capta Card" width="473" height="200" loading="lazy" draggable="false" />
+            <span class="home-app__badge">Activa</span>
+          </div>
+          <img class="home-app__card" src="/images/capta-card-frente.svg" alt="" width="482" height="300" loading="lazy" draggable="false" />
+          <p class="home-app__label">Disponible</p>
+          <p class="home-app__amount">$8,450.00</p>
+          <div class="home-app__actions" aria-hidden="true">
+            <span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Bloquear</span>
+            <span><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>Pagar</span>
+          </div>
+          <p class="home-app__label">Movimientos</p>
+          <ul class="home-app__moves">
+            <li>
+              <span class="home-app__ico"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.5" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></svg></span>
+              <span>Supermercado</span><strong>−$845.00</strong>
+            </li>
+            <li>
+              <span class="home-app__ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg></span>
+              <span>Compra en línea</span><strong>−$399.00</strong>
+            </li>
+            <li>
+              <span class="home-app__ico"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" /><path d="M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3" /></svg></span>
+              <span>Gasolina</span><strong>−$650.00</strong>
+            </li>
+          </ul>
+          <span class="home-app__home" aria-hidden="true"></span>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>

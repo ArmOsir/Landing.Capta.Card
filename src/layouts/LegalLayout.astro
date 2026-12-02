@@ -21,6 +21,10 @@ interface Props {
 }
 
 const { title, slug, summary, updated, sections } = Astro.props;
+
+// Documento oficial descargable (solo los que tienen PDF en public/docs)
+const page = legalPages.find((p) => p.slug === slug);
+const pdf = page && "pdf" in page ? page.pdf : undefined;
 ---
 
 <BaseLayout
@@ -54,6 +58,16 @@ const { title, slug, summary, updated, sections } = Astro.props;
           </p>
         ) : (
           updated && <p class="legal-top__updated">{updated}</p>
+        )
+      }
+      {
+        pdf && (
+          <a class="legal-top__download" href={pdf} download>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            Descargar documento (PDF)
+          </a>
         )
       }
     </div>
@@ -222,6 +236,36 @@ const { title, slug, summary, updated, sections } = Astro.props;
     margin: 16px 0 0;
     color: var(--muted);
     font-size: 15px;
+  }
+
+  .legal-top__download {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 0 20px;
+    border-radius: 999px;
+    color: var(--btn-fg);
+    background: var(--btn-bg);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+
+  .legal-top__download:hover {
+    background: var(--btn-bg-hover);
+  }
+
+  .legal-top__download svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   :global(:root[data-theme="light"]) .legal-top__logo img {

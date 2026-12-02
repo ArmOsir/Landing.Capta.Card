@@ -7,7 +7,7 @@ recursos que se sirven tal cual (logos, tarjeta, favicon) en `public/`.
 
 - `/` — landing principal: tarjeta 3D en el Hero y escena 3D de pago con
   celular en la sección Wallet. Tema claro fijo. Sus secciones están en
-  `src/components/p3/`.
+  `src/components/home/`.
 - `/legal/*` — aviso de privacidad, términos de la app, contrato, comisiones y
   CAT, y aclaraciones. Su texto sale de los documentos fuente en Word, que no
   se guardan en este repositorio.
