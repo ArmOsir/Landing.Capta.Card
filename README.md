@@ -45,7 +45,10 @@ hosting estático.
 - Los datos estructurados están en `src/data/schema.ts` (organización, sitio,
   preguntas frecuentes y migas de pan). Las redes oficiales van en `sameAs`.
 - `node scripts/generate-seo-images.mjs` regenera los íconos y
-  `public/og-image.png`.
+  `public/og-image.jpg`.
+- Las imágenes de la tarjeta se publican en WebP (`public/images/*.webp`). Sus
+  originales en SVG están en `design/`, que no se publica: si el diseño cambia,
+  exporta de nuevo a WebP (frente a 3x, reverso a 2x, calidad 85–90).
 - En el servidor (nginx): servir `/404.html` con estado 404, forzar HTTPS,
   redirigir www a sin www y convertir las redirecciones de
   `astro.config.mjs` en 301 reales.

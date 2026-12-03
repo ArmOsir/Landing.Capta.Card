@@ -1,6 +1,7 @@
 /**
  * Genera los íconos (favicon.ico, apple-touch-icon, icon-192/512) desde
- * public/favicon.svg y la imagen para compartir public/og-image.png (1200×630).
+ * public/favicon.svg y la imagen para compartir public/og-image.jpg (1200×630).
+ * Las tarjetas en WebP de public/images salen de los SVG de design/ (ver README).
  * Uso: node scripts/generate-seo-images.mjs
  * Usa sharp, que ya viene instalado como dependencia de Astro.
  */
@@ -46,7 +47,7 @@ const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" hei
 </svg>`);
 const logo = await sharp(pub("images/logo-capta.png")).resize({ width: 300 }).toBuffer();
 const cardW = 490;
-const card = await sharp(pub("images/capta-card-frente.svg"), { density: 300 }).resize({ width: cardW }).png().toBuffer();
+const card = await sharp(`${root}/design/capta-card-frente.svg`, { density: 300 }).resize({ width: cardW }).png().toBuffer();
 const cm = await sharp(card).metadata();
 // esquinas redondeadas de la tarjeta
 const mask = Buffer.from(`<svg width="${cm.width}" height="${cm.height}"><rect width="${cm.width}" height="${cm.height}" rx="30" fill="#fff"/></svg>`);
@@ -63,6 +64,7 @@ await sharp(bg)
     { input: shadowBlur, left: cx - PAD + 10, top: cy - PAD + 30 },
     { input: rotated, left: cx, top: cy },
   ])
-  .png({ compressionLevel: 9, palette: false })
-  .toFile(pub("og-image.png"));
+  .flatten({ background: "#ffffff" })
+  .jpeg({ quality: 85, mozjpeg: true })
+  .toFile(pub("og-image.jpg"));
 console.log("ok");

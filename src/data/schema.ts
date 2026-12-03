@@ -22,7 +22,7 @@ export const organizationSchema = {
   legalName: legal.lender,
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/images/logo-capta.png`,
-  image: `${SITE_URL}/og-image.png`,
+  image: `${SITE_URL}/og-image.jpg`,
   email: contact.supportEmail,
   telephone: "+52 55 3648 4526",
   address: {
